@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Anik-Matrix | File-Warp</title>
+    <script src="https://unpkg.com/peerjs@1.4.7/dist/peerjs.min.js"></script>
+    <style>
+        body { background: #050505; color: #00f2ff; font-family: 'Courier New', monospace; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .warp-box { background: rgba(0, 242, 255, 0.05); border: 2px solid #00f2ff; padding: 30px; border-radius: 15px; width: 350px; text-align: center; box-shadow: 0 0 30px #00f2ff44; }
+        h1 { font-size: 20px; text-transform: uppercase; letter-spacing: 4px; border-bottom: 1px solid #00f2ff; padding-bottom: 10px; }
+        input[type="text"] { background: black; border: 1px solid #00f2ff; color: #00f2ff; padding: 10px; width: 100%; margin: 10px 0; box-sizing: border-box; }
+        .file-input { margin: 20px 0; }
+        #status { font-size: 12px; margin-top: 15px; color: yellow; }
+        .footer-brand { font-size: 10px; margin-top: 20px; opacity: 0.7; }
+    </style>
+</head>
+<body>
+
+<div class="warp-box">
+    <h1>FILE-WARP</h1>
+    <p style="font-size: 10px;">ANIK-MATRIX P2P PROTOCOL</p>
+    <div id="myId" style="font-weight: bold; margin-bottom: 10px;">ID: ...</div>
+    
+    <input type="text" id="friendId" placeholder="ENTER TARGET ID">
+    <input type="file" id="fileSelector" class="file-input">
+    <br>
+    <button onclick="sendFile()" style="background: #00f2ff; border: none; padding: 10px 20px; font-weight: bold; cursor: pointer;">INITIALIZE WARP</button>
+    
+    <div id="status">STANDBY...</div>
+    <div class="footer-brand">SECURE FILE TELEPORTATION v1.0</div>
+</div>
+
+<script>
+    const peer = new Peer();
+    peer.on('open', id => document.getElementById('myId').innerText = "YOUR ID: " + id);
+
+    // ফাইল রিসিভ করা
+    peer.on('connection', conn => {
+        conn.on('data', data => {
+            const blob = new Blob([data.file], {type: data.type});
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = data.name;
+            link.click();
+            document.getElementById('status').innerText = "FILE RECEIVED!";
+        });
+    });
+
+    // ফাইল পাঠানো
+    function sendFile() {
+        const id = document.getElementById('friendId').value;
+        const file = document.getElementById('fileSelector').files[0];
+        if(!id || !file) return alert("Select File and ID!");
+
+        const conn = peer.connect(id);
+        conn.on('open', () => {
+            document.getElementById('status').innerText = "WARPING FILE...";
+            conn.send({ file: file, name: file.name, type: file.type });
+            setTimeout(() => { document.getElementById('status').innerText = "WARP COMPLETE!"; }, 2000);
+        });
+    }
+</script>
+</body>
+</html>
